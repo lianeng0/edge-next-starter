@@ -33,12 +33,7 @@ export class UploadService {
 
     const response = await httpClient.post<{ success: true; data: UploadResult }>(
       '/api/upload',
-      formData,
-      {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      }
+      formData
     );
 
     return response.data.data;

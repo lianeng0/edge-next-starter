@@ -7,6 +7,34 @@ import axios, { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse } f
 import { ApiError, ApiResponse, ApiSuccessResponse } from './types';
 import { ErrorType } from '@/lib/errors';
 
+const CSRF_COOKIE_NAME = '__csrf_token';
+const CSRF_HEADER_NAME = 'x-csrf-token';
+
+function getCookie(name: string): string | null {
+  if (typeof document === 'undefined') {
+    return null;
+  }
+
+  const encodedName = `${encodeURIComponent(name)}=`;
+  const cookie = document.cookie
+    .split('; ')
+    .find(item => item.startsWith(encodedName) || item.startsWith(`${name}=`));
+
+  if (!cookie) {
+    return null;
+  }
+
+  return decodeURIComponent(cookie.slice(cookie.indexOf('=') + 1));
+}
+
+function isUnsafeMethod(method?: string): boolean {
+  return ['POST', 'PUT', 'PATCH', 'DELETE'].includes((method || 'GET').toUpperCase());
+}
+
+function isFormData(data: unknown): data is FormData {
+  return typeof FormData !== 'undefined' && data instanceof FormData;
+}
+
 /**
  * Create axios instance with default configuration
  */
@@ -22,11 +50,17 @@ const createAxiosInstance = (): AxiosInstance => {
   // Request interceptor
   instance.interceptors.request.use(
     config => {
-      // You can add auth tokens here if needed
-      // const token = getAuthToken();
-      // if (token) {
-      //   config.headers.Authorization = `Bearer ${token}`;
-      // }
+      if (isFormData(config.data)) {
+        config.headers.delete('Content-Type');
+      }
+
+      if (isUnsafeMethod(config.method)) {
+        const csrfToken = getCookie(CSRF_COOKIE_NAME);
+        if (csrfToken) {
+          config.headers.set(CSRF_HEADER_NAME, csrfToken);
+        }
+      }
+
       return config;
     },
     error => {

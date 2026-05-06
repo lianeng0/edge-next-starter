@@ -95,6 +95,9 @@ function prismaClientResolve(): Plugin {
 }
 
 export default defineConfig({
+  optimizeDeps: {
+    include: ['react/jsx-runtime', 'react/jsx-dev-runtime'],
+  },
   plugins: [
     prismaClientResolve(),
     vinext(),

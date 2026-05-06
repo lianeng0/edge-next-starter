@@ -18,7 +18,7 @@ directory = "dist/client"
 [[d1_databases]]
 binding = "DB"
 database_name = "cloudflare-worker-template-test"
-database_id = "f2aae4f2-b6c6-434c-88a1-fe7667958bb7"
+database_id = "aefa5618-5720-456b-8635-259c5867efb9"
 migrations_dir = "migrations"
 
 # R2 bucket binding
@@ -29,7 +29,7 @@ bucket_name = "cloudflare-worker-template-test"
 # KV namespace
 [[kv_namespaces]]
 binding = "KV"
-id = "d45eef82c64443939acaa1dc2b45aa95"
+id = "575f28e25b43467f99324e69b925a75d"
 
 # Workers Logs — collect console output for debugging
 [observability.logs]
